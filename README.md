@@ -34,7 +34,7 @@ IntelliJ 開啟 `backend/pom.xml`，或：
 無。
 
 ## 截圖
-（待補）
+![七堵區 API 回傳結果](docs/api-qidu.png)
 
 ## 公開網址
 尚未部署。
