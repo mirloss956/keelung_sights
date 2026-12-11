@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>基隆景點瀏覽器</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div class="container py-3">
+    <h1 class="h3 mb-3">基隆景點瀏覽器</h1>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-primary" data-zone="zhongshan">中山區</button>
+        <button class="btn btn-primary" data-zone="xinyi">信義區</button>
+        <button class="btn btn-primary" data-zone="renai">仁愛區</button>
+        <button class="btn btn-primary" data-zone="zhongzheng">中正區</button>
+        <button class="btn btn-primary" data-zone="anle">安樂區</button>
+        <button class="btn btn-primary" data-zone="qidu">七堵區</button>
+        <button class="btn btn-primary" data-zone="nuannuan">暖暖區</button>
+    </div>
+
+    <!-- 手機一行 1 張，桌機一行 3 張 -->
+    <div id="sights" class="row row-cols-1 row-cols-md-3 g-3 align-items-start"></div>
+</div>
+
+<template id="card">
+    <div class="col">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"></h5>
+                <p class="card-text"></p>
+                <a class="btn btn-outline-primary btn-sm map" target="_blank" rel="noopener">地址</a>
+                <button class="btn btn-outline-secondary btn-sm toggle" data-bs-toggle="collapse">詳細資訊</button>
+                <div class="collapse">
+                    <img class="img-fluid mt-3">
+                    <p class="mt-2 mb-0 description"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const list = document.getElementById('sights');
+    const template = document.getElementById('card');
+    let latest = 0;
+
+    async function showZone(zone) {
+        const request = ++latest;
+        list.replaceChildren();
+        const response = await fetch('/api/sights/' + zone);
+        const sights = await response.json();
+        if (request !== latest) return; // 使用者已改選別區
+
+        sights.forEach((sight, i) => {
+            const card = template.content.cloneNode(true);
+            card.querySelector('.card-title').textContent = sight.sightName;
+            card.querySelector('.card-text').textContent = sight.zone + '｜' + sight.category;
+            card.querySelector('.map').href =
+                'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(sight.address);
+            card.querySelector('.toggle').dataset.bsTarget = '#detail' + i;
+            card.querySelector('.collapse').id = 'detail' + i;
+            card.querySelector('img').src = sight.photoURL;
+            card.querySelector('img').alt = sight.sightName;
+            card.querySelector('.description').textContent = sight.description;
+            list.appendChild(card);
+        });
+    }
+
+    document.querySelectorAll('[data-zone]').forEach(button =>
+        button.addEventListener('click', () => showZone(button.dataset.zone)));
+</script>
+</body>
+</html>
